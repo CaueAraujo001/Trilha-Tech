@@ -13,25 +13,32 @@ const blank:Answer={v:'',msg:'',color:''};
 export function Practice({tech,level,cache,records,points,streak,onCorrect,onFail}:{tech:string;level:number;cache:PracticeCache;records:Records;points:number;streak:number;onCorrect:(id:string)=>void;onFail:()=>void}){
  const group=tech+level,qs=Q[tech][level];
  const [state,setState]=useState(()=>cache.get(group)||start(qs.length));
+ const [feedback,setFeedback]=useState<{id:string;kind:'correct'|'incorrect';celebrate:boolean;serial:number}|null>(null);
+ const serial=useRef(0);
  const editor=useRef<HTMLTextAreaElement>(null);
  const index=state.order[state.pos],ex=qs[index],id=questionKey(tech,level,index),answer=state.answers[index]||blank;
  const solved=Object.hasOwn(records,id);
+ const active=feedback?.id===id?feedback:null;
  const n=qs.filter((_,i)=>Object.hasOwn(records,questionKey(tech,level,i))).length;
  const save=(next:PracticeState)=>{cache.set(group,next);setState(next)};
  const update=(next:Answer)=>save({...state,answers:{...state.answers,[index]:next}});
- const move=(direction:number)=>{save({...state,pos:(state.pos+direction+qs.length)%qs.length});editor.current?.focus()};
+ const move=(direction:number)=>{setFeedback(null);save({...state,pos:(state.pos+direction+qs.length)%qs.length});editor.current?.focus()};
  const check=()=>{
   const [ok,msg]=corrigir(ex,answer.v);
+  const celebrate=ok&&!solved&&!answer.seen&&!answer.ok;
+  setFeedback({id,kind:ok?'correct':'incorrect',celebrate,serial:++serial.current});
   update({...answer,ok,msg:ok?msg+' Enter vai para a próxima.':msg,color:ok?'#16a34a':'#dc2626'});
   if(ok&&!solved&&!answer.seen)onCorrect(id);else if(!ok&&answer.v.trim())onFail();
   editor.current?.focus();
  };
  return <>
   <p id="placar"><progress max={qs.length} value={n}/>{n} de {qs.length} resolvidas. ⭐ {points} pontos. 🔥 Sequência: {streak}{n===qs.length?'. 🏆 Nível concluído!':''}</p>
-  <div className="card"><p>Questão {state.pos+1} de {qs.length}{solved?', já resolvida ✅':''}</p><h3>{ex[0]}</h3>
-   <textarea ref={editor} rows={2} aria-label="Sua resposta" placeholder="Digite aqui. Enter verifica." spellCheck={false} autoCapitalize="off" autoCorrect="off" autoComplete="off" value={answer.v} onChange={e=>update({...answer,v:e.target.value,ok:false})} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();answer.ok?move(1):check()}}}/>
-   <div className="acoes"><button id="ver" onClick={check}>Verificar</button><button onClick={()=>move(1)}>Próxima</button><button onClick={()=>move(-1)}>Anterior</button><button onClick={()=>{update({...answer,seen:true,msg:'Uma resposta válida:\n'+ex[2],color:'',ok:false});onFail()}}>Ver resposta</button><button onClick={()=>save(start(qs.length))}>Embaralhar</button></div>
-   <p className="fb" role="status" style={{borderColor:answer.color||undefined}}>{answer.msg}</p><p className="hint">Enter: verificar ou avançar · Shift + Enter: nova linha</p>
+  <div className="card tt-practice-card">
+   {active&&<div key={active.serial} className={'tt-feedback-effect tt-'+active.kind} aria-hidden="true">{active.celebrate&&Array.from({length:32},(_,i)=><i key={i} style={{left:`${(i*37)%100}%`,background:['#22c55e','#38bdf8','#facc15','#a78bfa','#fb7185'][i%5],animationDelay:`${(i%7)*35}ms`,transform:`rotate(${i*37}deg)`}}/>)}</div>}
+   <p>Questão {state.pos+1} de {qs.length}{solved?', já resolvida ✅':''}</p><h3>{ex[0]}</h3>
+   <textarea ref={editor} rows={2} aria-label="Sua resposta" placeholder="Digite aqui. Enter verifica." spellCheck={false} autoCapitalize="off" autoCorrect="off" autoComplete="off" value={answer.v} onChange={e=>{setFeedback(null);update({...answer,v:e.target.value,ok:false})}} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();answer.ok?move(1):check()}}}/>
+   <div className="acoes"><button id="ver" onClick={check}>Verificar</button><button onClick={()=>move(1)}>Próxima</button><button onClick={()=>move(-1)}>Anterior</button><button onClick={()=>{setFeedback(null);update({...answer,seen:true,msg:'Uma resposta válida:\n'+ex[2],color:'',ok:false});onFail()}}>Ver resposta</button><button onClick={()=>{setFeedback(null);save(start(qs.length))}}>Embaralhar</button></div>
+   <p className="fb" role="status" style={{borderColor:answer.color||undefined}}>{active&&<strong key={active.serial} className={'tt-feedback-label tt-label-'+active.kind}><span aria-hidden="true">{active.kind==='correct'?'✓':'↻'}</span>{active.kind==='correct'?'Excelente! Você acertou!':'Quase lá! Tente novamente.'}</strong>}{answer.msg}</p><p className="hint">Enter: verificar ou avançar · Shift + Enter: nova linha</p>
   </div>
  </>
 }
