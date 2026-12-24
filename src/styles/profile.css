@@ -1,0 +1,100 @@
+/* Trilha Tech — etapa 3: Meu perfil. */
+#study-app .tt-profile-button {
+  font-size: 13px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+#study-app .tt-profile-button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.tt-profile {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.tt-profile-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tt-profile-heading h2 {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 36px);
+  letter-spacing: -.045em;
+  line-height: 1.2;
+}
+.tt-profile-heading button { font-size: 13px; }
+.tt-profile-hero, .tt-profile-metric, .tt-profile-panel, .tt-profile-tech {
+  background: var(--panel, var(--card));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.tt-profile-hero {
+  padding: clamp(18px, 3vw, 30px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, .8fr);
+  align-items: center;
+  gap: 28px;
+  border-top: 3px solid var(--accent);
+}
+.tt-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.tt-profile-identity > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+.tt-profile-avatar {
+  flex: none;
+  width: 66px;
+  height: 66px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: linear-gradient(145deg, #174fb4, #087f9b);
+  font: 700 24px/1 'JetBrains Mono', monospace;
+}
+.tt-profile-identity h3 { font-size: clamp(20px, 3vw, 28px); line-height: 1.2; margin: 0 0 4px; }
+.tt-profile-identity p { font-size: 14px; margin: 0; }
+.tt-profile-overall > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tt-profile-overall strong { font-size: 30px; color: var(--accent); }
+.tt-profile-overall span { font-weight: 650; }
+.tt-profile progress { display: block; width: 100%; accent-color: var(--accent); height: 9px; margin: 8px 0; }
+.tt-profile-overall p, .tt-profile-tech p { font-size: 13px; }
+.tt-profile-metrics, .tt-profile-insights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.tt-profile-metric, .tt-profile-panel, .tt-profile-tech { padding: 20px; }
+.tt-profile-metric > span, .tt-profile-panel h3 { font-weight: 650; font-size: 14px; color: var(--mute); }
+.tt-profile-metric > strong { display: block; font-size: clamp(26px, 4vw, 36px); line-height: 1.3; letter-spacing: -.035em; margin: 8px 0 4px; color: var(--ink); overflow-wrap: anywhere; }
+.tt-profile-metric small { color: var(--mute); font-size: 14px; letter-spacing: 0; }
+.tt-profile-metric p, .tt-profile-panel p { font-size: 13px; margin: 0; }
+.tt-profile-insights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tt-profile-panel h3 { margin: 0 0 8px; }
+.tt-profile-panel > strong { display: block; font-size: 19px; margin-bottom: 4px; color: var(--accent); overflow-wrap: anywhere; }
+.tt-profile-technologies > h3 { font-size: 21px; margin: 8px 0 2px; }
+.tt-profile-technologies > p { font-size: 14px; }
+.tt-profile-tech-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.tt-profile-tech { display: flex; flex-direction: column; }
+.tt-profile-tech-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tt-profile-tech-heading h4 { display: flex; align-items: center; gap: 9px; font-size: 17px; line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
+.tt-profile-tech-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.tt-profile-tech-heading > strong { color: var(--accent); }
+.tt-profile-levels { display: grid; gap: 5px; padding: 12px 0; margin-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--mute); }
+.tt-profile-levels span { display: flex; justify-content: space-between; gap: 8px; }
+.tt-profile-levels b { color: var(--ink); }
+.tt-profile-tech button { margin-top: auto; font-size: 13px; text-align: left; font-weight: 650; }
+.tt-profile .tt-profile-note { margin: 14px 0 0; font-size: 12px; }
+@media (max-width: 850px) {
+  .tt-profile-metrics, .tt-profile-tech-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .tt-profile-hero, .tt-profile-metrics, .tt-profile-insights, .tt-profile-tech-grid { grid-template-columns: minmax(0, 1fr); }
+  .tt-profile-hero { gap: 18px; }
+  .tt-profile-metric, .tt-profile-panel, .tt-profile-tech { padding: 16px; }
+}
