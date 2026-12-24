@@ -203,3 +203,32 @@ pre{border-radius:11px;padding:18px}
 .sync-strip[data-status="offline"] span::before{content:"● ";color:#d28b24}
 .sync-strip[data-status="error"] span::before{content:"● ";color:#d05d42}
 .logout-error{color:#c2410c;font-size:13px;margin-bottom:10px}
+/* Trilha Tech v5 — etapa 1. Acrescentar ao FINAL de src/styles/global.css. */
+:root{--bg:#edf3fa;--card:#fff;--ink:#10233b;--mute:#4c6079;--line:#cbd9e8;--accent:#1559c5;--soft:#e4efff;--shadow:0 12px 36px #183b6510;--grid:#225a9810;--node:#1878b52a;--glow:#60a5fa26;--panel:#ffffffed}
+:root[data-theme=dark]{--bg:#070e1b;--card:#101d30;--ink:#eaf4ff;--mute:#a8bdd4;--line:#29405a;--accent:#60a5fa;--soft:#172e49;--shadow:0 16px 40px #0005;--grid:#38bdf810;--node:#22d3ee30;--glow:#1554b22e;--panel:#101d30f5;--code:#060d19}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#070e1b;--card:#101d30;--ink:#eaf4ff;--mute:#a8bdd4;--line:#29405a;--accent:#60a5fa;--soft:#172e49;--shadow:0 16px 40px #0005;--grid:#38bdf810;--node:#22d3ee30;--glow:#1554b22e;--panel:#101d30f5;--code:#060d19}}
+body{min-height:100vh;background-color:var(--bg);background-image:radial-gradient(ellipse at 85% 8%,var(--glow),transparent 45%),radial-gradient(circle,var(--node) 1px,transparent 1.5px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:auto,72px 72px,36px 36px,36px 36px}
+#study-app .topbar{padding:16px 20px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);margin-bottom:20px}
+#study-app .mark{background:linear-gradient(135deg,#1255bc,#087eab);color:white;box-shadow:0 0 18px #2586ef35}
+#study-app .sidebar,#study-app .card,#placar{background:var(--panel);box-shadow:var(--shadow)}
+#study-app .sidebar{border-radius:16px}
+#study-app nav button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+#study-app .niveis button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+#study-app button:hover:not(:disabled){border-color:var(--accent)}
+#study-app #conteudo>h2{letter-spacing:-.045em}
+#study-app textarea{border-color:var(--line);box-shadow:inset 0 1px 12px #0002}
+#study-app #ver{background:#1559c5;border-color:#1559c5;color:#fff}
+#study-app #ver:hover{background:#104ba9}
+#study-app button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#study-app .sync-strip{background:var(--panel)}
+.auth-shell .auth-art{background:radial-gradient(ellipse at 85% 75%,#123c69,transparent 58%),linear-gradient(145deg,#050b15,#0a192d 70%,#071522);border-color:#25425c}
+.auth-shell .blue-fire{opacity:.23}
+.auth-shell .auth-art::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(circle,#67e8f95c 1.5px,transparent 2px),linear-gradient(#38bdf819 1px,transparent 1px),linear-gradient(90deg,#38bdf819 1px,transparent 1px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%2322d3ee' stroke-opacity='.28' stroke-width='1.3'%3E%3Cpath d='M0 40h65l35 35h85v65h55M0 170h48l32-32h50l35 35v67M140 0v35l30 30h70M0 210h30l25-25'/%3E%3Ccircle cx='100' cy='75' r='4'/%3E%3Ccircle cx='185' cy='140' r='4'/%3E%3Ccircle cx='80' cy='138' r='4'/%3E%3Ccircle cx='140' cy='35' r='4'/%3E%3C/g%3E%3C/svg%3E");background-size:80px 80px,40px 40px,40px 40px,240px 240px;mask-image:linear-gradient(135deg,#0003,#000 65%)}
+.auth-shell .auth-art::after{background:linear-gradient(90deg,#050b15a8,transparent),linear-gradient(180deg,#050b1577,transparent 70%)}
+.auth-shell .auth-side{background:radial-gradient(ellipse at 100% 0,#12395d80,transparent 55%),linear-gradient(145deg,#0b1728,#060e1a)}
+.auth-shell .auth-panel{padding:clamp(20px,3vw,32px);max-width:450px;background:#0c192be8;border:1px solid #29435d;border-radius:20px;box-shadow:0 24px 70px #0005}
+.auth-panel .primary{background:#1763c6;border-color:#438bea}
+.auth-panel input{background:#091526;border-color:#34506c}
+.auth-panel input:focus{border-color:#67e8f9;box-shadow:0 0 0 3px #22d3ee22}
+@media(max-width:760px){#study-app .topbar{padding:12px;flex-wrap:wrap;gap:12px}#study-app .account{justify-content:flex-start}#study-app .sidebar{padding:12px}.auth-shell .auth-side{padding:24px 16px}.auth-shell .auth-panel{padding:22px 18px}.auth-mobile-brand{margin-bottom:26px}}
+@media(prefers-reduced-motion:reduce){#study-app button,.auth-panel input,.auth-panel .primary{transition:none}}
