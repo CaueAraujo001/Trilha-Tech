@@ -150,7 +150,7 @@ git pull
 git push`,
 ['Confirme o remoto e a branch antes de enviar.','Traga mudanças da equipe quando necessário.','Envie apenas os commits que deseja compartilhar.'],
 'Push não envia arquivos ainda não commitados. Pull pode exigir resolução de conflitos; não ignore mensagens do Git.',
-'Publicar alterações do Trilha Tech e colaborar com outros desenvolvedores.',[5,6,10]),
+'Publicar alterações do NextCode e colaborar com outros desenvolvedores.',[5,6,10]),
 lesson('Navegar pelas branches', 'Selecionar uma linha de trabalho existente.',
 'Uma branch é uma referência móvel a um commit. Ela permite separar tarefas enquanto cada uma evolui. git switch seleciona uma branch existente; antes de mudar, confira alterações locais.',
 'É como escolher qual versão de trabalho de um documento você está editando, sem precisar duplicar toda a pasta.',

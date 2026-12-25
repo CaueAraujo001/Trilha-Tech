@@ -1,4 +1,4 @@
-# Trilha Tech v4 — React + TypeScript + Vite
+# NextCode (antiga Trilha Tech) — React + TypeScript + Vite
 
 Migração do HTML anterior, mantendo o conteúdo das 7 tecnologias e 112 exercícios, autenticação, modos Estudar/Praticar, níveis, sequência, XP, identidade visual e decoração natalina até 25/12/2026 (Brasília). A validação continua por padrões de resposta; o sistema não executa código.
 

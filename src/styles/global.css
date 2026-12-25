@@ -253,3 +253,16 @@ body{min-height:100vh;background-color:var(--bg);background-image:radial-gradien
 @keyframes tt-confetti { 0% { opacity: 0; translate: 0 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; translate: 18px 310px; rotate: 300deg; } }
 @keyframes tt-pop { 0% { scale: .5; opacity: .4; } 65% { scale: 1.12; } 100% { scale: 1; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tt-feedback-effect, .tt-feedback-effect i, .tt-feedback-label span { animation: none; } .tt-feedback-effect i { display: none; } }
+
+/* NextCode v7.0: identidade em pixel. */
+.brand .mark,.auth-shell .mark,#study-app .mark{background:#03060d;box-shadow:0 0 18px #2586ef35}
+.brand .mark svg{width:100%;height:100%;display:block}
+.brand h1{line-height:0}
+.brand .wordmark{display:inline-block;width:140px;height:22px;color:#0a1a3a}
+.brand .wordmark .code{fill:#1257d6}
+.brand .wordmark .shadow{fill:#9cc3ff}
+.auth-shell .brand .wordmark,[data-theme=dark] .brand .wordmark{color:#f2f7ff}
+.auth-shell .brand .wordmark .code,[data-theme=dark] .brand .wordmark .code{fill:#38d5ff}
+.auth-shell .brand .wordmark .shadow,[data-theme=dark] .brand .wordmark .shadow{fill:#1f55c9}
+.auth-art-copy .slogan{font-family:'JetBrains Mono',monospace;color:#38d5ff}
+.auth-shell .auth-art .brand .wordmark{width:191px;height:30px}

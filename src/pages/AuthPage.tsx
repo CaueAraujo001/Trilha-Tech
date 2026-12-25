@@ -37,10 +37,10 @@ export function AuthPage({recovering,loading,holiday,onRecoveryDone}:{recovering
   try{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error}
   catch(err){setStatus(err instanceof Error?err.message:'Falha na conexão. Tente novamente.');setBusy(false)}
  };
- return <section id="auth-shell" className="auth-shell" aria-label="Acesso ao Trilha Tech">
+ return <section id="auth-shell" className="auth-shell" aria-label="Acesso ao NextCode">
   {holiday&&<Snow/>}
   <aside className="auth-art"><div className="blue-fire" aria-hidden="true">{[0,1,2,3].map(i=><span className="fire-ribbon" key={i}/>)}</div>
-   {holiday&&<Lights/>}<Brand/><div className="auth-art-copy"><h2>Aprenda tecnologia<br/>na prática.</h2><p>Estude, resolva exercícios e acompanhe sua evolução.</p></div>{holiday&&<HolidayGreeting/>}
+   {holiday&&<Lights/>}<Brand/><div className="auth-art-copy"><h2>Aprenda tecnologia<br/>na prática.</h2><p className="slogan">Learn. Code. Evolve.</p><p>Estude, resolva exercícios e acompanhe sua evolução.</p></div>{holiday&&<HolidayGreeting/>}
   </aside>
   <div className="auth-side"><div className="auth-panel"><Brand mobile/><h2 id="auth-title">{wording[mode][0]}</h2><p id="auth-sub">{wording[mode][1]}</p>
    <form id="auth-form" onSubmit={submit}>
