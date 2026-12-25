@@ -28,21 +28,37 @@ export function projectGame(records:Record<string,number>,game:GameState,events:
  }
  return {records:result,streak,best};
 }
-export type TechProgress={id:string;name:string;done:number;total:number};
-export function achievements(done:number,points:number,best:number,technologies:TechProgress[]){
+// Release v6.0: this immutable baseline must never be expanded or renumbered.
+// New collections can define their own badge IDs and question manifests.
+// Keep these original question IDs valid when expanding the catalog.
+const v6Technologies=[
+ ['sql','SQL','🗄️'],['git','Git','🦊'],['python','Python','🐍'],
+ ['js','JavaScript','🟨'],['docker','Docker','🐳'],
+ ['ansible','Ansible','⚙️'],['terraform','Terraform','☁️']
+] as const;
+const v6Manifest=v6Technologies.map(([id,name,icon])=>({
+ id,name,icon,
+ questionIds:[...Array.from({length:13},(_,index)=>id+'0'+index),
+              ...Array.from({length:12},(_,index)=>id+'1'+index)]
+}));
+export function achievements(records:Readonly<Record<string,number>>,points:number,best:number){
+ const done=Object.keys(records).length;
+ const completed=(id:string)=>Object.hasOwn(records,id);
+ const allOriginal=v6Manifest.every(t=>t.questionIds.every(completed));
  const count=[
   ['first','🌱','Primeiro passo',1],['ten','⚡','Aquecimento',10],
   ['twentyfive','🎯','Determinação',25],['fifty','🚀','Em ascensão',50],
-  ['hundred','💎','Persistência',100],['all','👑','Domínio total',175]
+  ['hundred','💎','Persistência',100]
  ] as const;
  const streak=[
   ['streak5','🔥','Embalado',5],['streak10','⚔️','Imparável',10],['streak20','🏆','Invencível',20]
  ] as const;
  const badges:{id:string;icon:string;title:string;description:string;unlocked:boolean}[]=[
   ...count.map(([id,icon,title,n])=>({id,icon,title,description:'Resolver '+n+(n===1?' questão':' questões'),unlocked:done>=n})),
+  {id:'all',icon:'👑',title:'Domínio total',description:'Resolver as 175 questões originais da v6.0',unlocked:allOriginal},
   ...streak.map(([id,icon,title,n])=>({id,icon,title,description:n+' acertos consecutivos',unlocked:best>=n})),
-  {id:'explorer',icon:'🌐',title:'Explorador Tech',description:'Resolver uma questão de cada tecnologia',unlocked:technologies.length===7&&technologies.every(t=>t.done>0)},
-  ...technologies.map((t,i)=>({id:'master-'+t.id,icon:['🗄️','🦊','🐍','🟨','🐳','⚙️','☁️'][i]||'🏅',title:'Mestre '+t.name,description:'Concluir '+t.name,unlocked:t.total>0&&t.done===t.total})),
+  {id:'explorer',icon:'🌐',title:'Explorador Tech',description:'Resolver uma questão original de cada uma das sete tecnologias da v6.0',unlocked:v6Manifest.every(t=>t.questionIds.some(completed))},
+  ...v6Manifest.map(t=>({id:'master-'+t.id,icon:t.icon,title:'Mestre '+t.name,description:'Concluir as 25 questões originais de '+t.name,unlocked:t.questionIds.every(completed)})),
   ...([['level3','🥉','Primeira evolução',3],['level5','🥈','Código avançado',5],['level10','🥇','Lenda Tech',10]] as const).map(([id,icon,title,n])=>({id,icon,title,description:'Alcançar nível '+n,unlocked:levelInfo(points).level>=n}))
  ];
  return badges;
