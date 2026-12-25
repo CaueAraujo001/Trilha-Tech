@@ -20,6 +20,7 @@ function Privacy(){return <>
   <li><strong>Cadastro:</strong> nome, e-mail e senha. A senha é guardada de forma criptografada pelo serviço de autenticação.</li>
   <li><strong>Login com Google:</strong> nome, e-mail e foto do perfil informados pelo Google. Não recebemos a sua senha do Google.</li>
   <li><strong>Estudo:</strong> questões concluídas, XP, sequência de acertos, conquistas, datas e questões marcadas para revisão. As respostas enviadas são conferidas no servidor.</li>
+  <li><strong>Perfil de jogador:</strong> o apelido que você escolher e o saldo de moedas, calculado a partir das questões concluídas. Moedas não têm valor em dinheiro.</li>
   <li><strong>Pedidos de privacidade:</strong> o tipo e o texto que você enviar.</li>
   <li><strong>Registros técnicos:</strong> endereço IP, tipo de navegador e horário de acesso, registrados pelos provedores de hospedagem e banco de dados.</li>
  </ul>
@@ -62,7 +63,7 @@ function Terms(){return <>
  <ul><li>Tentar invadir, sobrecarregar ou burlar o site, o banco de dados ou a pontuação.</li><li>Usar o NextCode para atividades ilegais.</li><li>Copiar o conteúdo para revenda sem autorização.</li></ul>
  <p>Contas que descumprirem estas regras podem ser suspensas ou excluídas.</p>
  <h2>5. Conteúdo</h2>
- <p>As aulas e exercícios têm finalidade educativa e podem conter erros. Teste comandos em ambiente de estudo antes de usá-los em sistemas reais. XP, níveis e conquistas não são certificados e não têm valor financeiro. Nomes e marcas de tecnologias pertencem aos seus donos, sem vínculo com o NextCode.</p>
+ <p>As aulas e exercícios têm finalidade educativa e podem conter erros. Teste comandos em ambiente de estudo antes de usá-los em sistemas reais. XP, moedas, níveis e conquistas não são certificados e não têm valor financeiro. Nomes e marcas de tecnologias pertencem aos seus donos, sem vínculo com o NextCode.</p>
  <h2>6. Disponibilidade e responsabilidade</h2>
  <p>O site pode ficar fora do ar, mudar ou ser encerrado. Buscamos preservar seu progresso, mas não garantimos funcionamento sem interrupções. Nada nestes termos reduz direitos que a lei brasileira garante a você.</p>
  <h2>7. Encerramento, mudanças e lei aplicável</h2>
