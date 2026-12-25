@@ -1,3 +1,4 @@
+import { LegalLinks } from './LegalPage';
 import { useState, type FormEvent } from 'react';
 import { supabase } from '../services/supabase';
 import { Brand } from '../components/Brand';
@@ -51,9 +52,11 @@ export function AuthPage({recovering,loading,holiday,onRecoveryDone}:{recovering
     <button className="primary" disabled={loading||busy}>{busy?'Aguarde…':wording[mode][2]}</button>
    </form>
    {(mode==='login'||mode==='signup')&&<button className="auth-google" type="button" disabled={loading||busy} onClick={google}><img src="https://developers.google.com/static/identity/images/g-logo.png" alt="" width={20} height={20}/>Continuar com Google</button>}
+   {(mode==='login'||mode==='signup')&&<p className="auth-consent">Ao criar uma conta ou continuar com o Google, você concorda com os <a href="?pagina=termos" target="_blank" rel="noopener">Termos de uso</a> e declara ter lido a <a href="?pagina=privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</p>}
    <p id="auth-status" role="status">{loading?'Conectando…':status}</p>
    {mode!=='reset'&&<div className="auth-alternate">{mode==='login'?'Ainda não tem conta?':mode==='signup'?'Já tem uma conta?':''}<button className="link" type="button" onClick={()=>switchMode(mode==='login'?'signup':'login')}>{mode==='login'?'Criar conta':'Voltar ao login'}</button></div>}
    {holiday&&<HolidayGreeting mobile/>}
+   <LegalLinks/>
   </div></div>
  </section>
 }

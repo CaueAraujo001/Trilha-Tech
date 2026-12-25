@@ -9,6 +9,8 @@ import { Practice,type PracticeCache } from '../components/Practice';
 import { Dashboard, dashboardAchievements } from '../components/Profile';
 import { Review,knownMistakes } from '../components/Review';
 import { useMistakes } from '../hooks/useMistakes';
+import { LegalLinks } from './LegalPage';
+import { PrivacyRequest } from '../components/PrivacyRequest';
 import { levelInfo } from '../services/gamification';
 import '../styles/profile.css';
 
@@ -61,7 +63,7 @@ export function StudyPage({user,holiday}:{user:User;holiday:boolean}){
   {holiday&&<HolidayBanner/>}
   <div className="sync-strip" data-status={status}><span role="status">{statusText}</span>{status!=='syncing'&&status!=='synced'&&<button onClick={()=>void store.sync()}>Tentar novamente</button>}</div>
   {notice&&<div className={'tt-game-notice'+(notice.levelUp?' tt-level-up':'')} role="status"><span className="tt-notice-icon" aria-hidden="true">{notice.levelUp?'🏆':'🏅'}</span><div><strong>{notice.title}</strong><p>{notice.detail}</p></div><button aria-label="Fechar notificação" onClick={()=>setNotice(null)}>×</button></div>}
-  {view==='dashboard'&&<><section className="tt-dash-panel tt-review-call"><div><h3>Revisão de erros</h3><p>{toReview?toReview+(toReview===1?' questão para refazer.':' questões para refazer.'):'Nada para revisar por enquanto.'}</p></div><button disabled={!toReview} onClick={review}>Revisar agora →</button></section><Dashboard user={user} snapshot={snapshot} onStart={choose}/>
+  {view==='dashboard'&&<><section className="tt-dash-panel tt-review-call"><div><h3>Revisão de erros</h3><p>{toReview?toReview+(toReview===1?' questão para refazer.':' questões para refazer.'):'Nada para revisar por enquanto.'}</p></div><button disabled={!toReview} onClick={review}>Revisar agora →</button></section><Dashboard user={user} snapshot={snapshot} onStart={choose}/><PrivacyRequest/>
   </>}
   {view==='review'&&<Review userId={user.id} ids={mistakeIds} records={records} onCorrect={onCorrect} onFail={fail} onResolved={resolved} onExit={goDashboard}/>}
   {view==='choose'&&<section className="tt-dash-panel tt-choose"><header><h2 id="tt-choose-title" tabIndex={-1}>Escolha sua tecnologia</h2><span>7 tecnologias</span></header><div className="tt-choose-grid">{Object.entries(T).map(([id,item])=>{const count=Q[id].reduce((sum,qs,l)=>sum+qs.filter((_,i)=>Object.hasOwn(records,questionKey(id,l,i))).length,0);return <button key={id} onClick={()=>openTechnology(id)}><span className="tt-dash-dot" style={{background:item.cor}} aria-hidden="true"/><strong>{item.nome}</strong><p>{item.sobre}</p><progress aria-label={'Progresso em '+item.nome} value={count} max={Q[id].flat().length}/><small>{count}/{Q[id].flat().length} questões · Estudar →</small></button>})}</div></section>}
@@ -72,6 +74,7 @@ export function StudyPage({user,holiday}:{user:User;holiday:boolean}){
    <section id="conteudo"><h2 id="tt-study-title" tabIndex={-1}>{t.nome}</h2><p>{t.sobre}</p>{mode===1?<Suspense fallback={<p role="status">Carregando aulas…</p>}><StudyLessons key={tech+level} tech={tech} level={level} cache={lessonCache.current} records={records} onPractice={()=>setMode(0)}/></Suspense>:<Practice userId={user.id} key={tech+level} tech={tech} level={level} cache={cache.current} records={records} points={points} streak={streak} onCorrect={onCorrect} onFail={fail} onResolved={resolved}/>}</section>
    </div>
   </div>}
+  <LegalLinks/>
  </main>
 }
 
