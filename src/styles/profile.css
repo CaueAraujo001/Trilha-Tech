@@ -68,3 +68,8 @@
 @media(max-width:900px){.tt-dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.tt-dash-badges,.tt-choose-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:570px){.tt-dash-tech-list{grid-template-columns:1fr;gap:3px}.tt-dash-badges{grid-template-columns:1fr}.tt-choose-grid{grid-template-columns:1fr}.tt-dash-avatar{width:48px;height:48px;font-size:18px;border-radius:12px}.tt-dash-profile{gap:10px}.tt-dash-metrics>article{padding:12px}.tt-dash-hero{gap:18px}.tt-dash-history th,.tt-dash-history td{padding:10px 6px}.tt-dash-history{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#study-app .tt-bora:hover{transform:none}.tt-game-notice,.tt-game-notice.tt-level-up{animation:none}}
+.tt-review header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tt-review-call{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tt-review-call p{margin:4px 0 0}
+.tt-review-call{margin-bottom:18px}
+#study-app .tt-review .acoes button:first-child{background:#1864c6;border-color:#1864c6;color:#fff;font-weight:700}

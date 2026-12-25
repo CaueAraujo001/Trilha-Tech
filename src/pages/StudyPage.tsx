@@ -7,6 +7,8 @@ import { Brand } from '../components/Brand';
 import { HolidayBanner } from '../components/Holiday';
 import { Practice,type PracticeCache } from '../components/Practice';
 import { Dashboard, dashboardAchievements } from '../components/Profile';
+import { Review,knownMistakes } from '../components/Review';
+import { useMistakes } from '../hooks/useMistakes';
 import { levelInfo } from '../services/gamification';
 import '../styles/profile.css';
 
@@ -17,12 +19,17 @@ const initialTheme=()=>{try{const theme=localStorage.getItem('trilha-tema');if(t
 export function StudyPage({user,holiday}:{user:User;holiday:boolean}){
  const [tech,setTech]=useState(currentTech),[level,setLevel]=useState(0),[mode,setMode]=useState(0);
  const [theme,setTheme]=useState(initialTheme),[logoutError,setLogoutError]=useState(''),[leaving,setLeaving]=useState(false);
- const [view,setView]=useState<'dashboard'|'choose'|'study'>('dashboard');
+ const [view,setView]=useState<'dashboard'|'choose'|'study'|'review'>('dashboard');
  const [notice,setNotice]=useState<{title:string;detail:string;levelUp:boolean}|null>(null);
  const baseline=useRef<{level:number;badges:Set<string>}|null>(null);
  const goDashboard=()=>{setView('dashboard');requestAnimationFrame(()=>document.getElementById('tt-dashboard-title')?.focus())};
  const choose=()=>{setView('choose');requestAnimationFrame(()=>document.getElementById('tt-choose-title')?.focus())};
  const openTechnology=(id:string)=>{location.hash=id;setTech(id);setLevel(0);setMode(0);setView('study');requestAnimationFrame(()=>document.getElementById('tt-study-title')?.focus())};
+ const {store:mistakes,ids:mistakeIds}=useMistakes(user.id);
+ const review=()=>{setView('review');requestAnimationFrame(()=>document.getElementById('tt-review-title')?.focus())};
+ const fail=(id?:string)=>{store.resetStreak();if(id)void mistakes.add(id)};
+ const resolved=(id:string)=>void mistakes.resolve(id);
+ const toReview=knownMistakes(mistakeIds).length;
  const lessonCache=useRef<Map<string,number>>(new Map());
  const cache=useRef<PracticeCache>(new Map());const {store,snapshot}=useProgress(user.id);
  const {records,points,status,cacheSaved,streak}=snapshot;
@@ -54,13 +61,15 @@ export function StudyPage({user,holiday}:{user:User;holiday:boolean}){
   {holiday&&<HolidayBanner/>}
   <div className="sync-strip" data-status={status}><span role="status">{statusText}</span>{status!=='syncing'&&status!=='synced'&&<button onClick={()=>void store.sync()}>Tentar novamente</button>}</div>
   {notice&&<div className={'tt-game-notice'+(notice.levelUp?' tt-level-up':'')} role="status"><span className="tt-notice-icon" aria-hidden="true">{notice.levelUp?'🏆':'🏅'}</span><div><strong>{notice.title}</strong><p>{notice.detail}</p></div><button aria-label="Fechar notificação" onClick={()=>setNotice(null)}>×</button></div>}
-  {view==='dashboard'&&<Dashboard user={user} snapshot={snapshot} onStart={choose}/>}
+  {view==='dashboard'&&<><section className="tt-dash-panel tt-review-call"><div><h3>Revisão de erros</h3><p>{toReview?toReview+(toReview===1?' questão para refazer.':' questões para refazer.'):'Nada para revisar por enquanto.'}</p></div><button disabled={!toReview} onClick={review}>Revisar agora →</button></section><Dashboard user={user} snapshot={snapshot} onStart={choose}/>
+  </>}
+  {view==='review'&&<Review userId={user.id} ids={mistakeIds} records={records} onCorrect={onCorrect} onFail={fail} onResolved={resolved} onExit={goDashboard}/>}
   {view==='choose'&&<section className="tt-dash-panel tt-choose"><header><h2 id="tt-choose-title" tabIndex={-1}>Escolha sua tecnologia</h2><span>7 tecnologias</span></header><div className="tt-choose-grid">{Object.entries(T).map(([id,item])=>{const count=Q[id].reduce((sum,qs,l)=>sum+qs.filter((_,i)=>Object.hasOwn(records,questionKey(id,l,i))).length,0);return <button key={id} onClick={()=>openTechnology(id)}><span className="tt-dash-dot" style={{background:item.cor}} aria-hidden="true"/><strong>{item.nome}</strong><p>{item.sobre}</p><progress aria-label={'Progresso em '+item.nome} value={count} max={Q[id].flat().length}/><small>{count}/{Q[id].flat().length} questões · Estudar →</small></button>})}</div></section>}
   {view==='study'&&<div className="workspace">
    <aside className="sidebar"><h2>Tecnologias</h2><nav aria-label="Tecnologias">{Object.entries(T).map(([id,item])=><button key={id} aria-pressed={id===tech} onClick={()=>{location.hash=id;setTech(id)}}><span className="dot" style={{background:item.cor}}/>{item.nome}<span className="tech-count">{Q[id].reduce((sum,questions,l)=>sum+questions.filter((_,i)=>Object.hasOwn(records,questionKey(id,l,i))).length,0)}/{Q[id].flat().length}</span></button>)}</nav>
    <div className="sidebar-footer"><span>Seu progresso</span><strong>{Math.round(done/total*100)}%</strong><progress aria-label="Progresso geral" max={total} value={done}/>{done} de {total} questões</div></aside>
    <div className="content"><div className="controls"><div className="niveis" aria-label="Nível">{['Iniciante','Intermediário'].map((label,i)=><button key={label} aria-pressed={level===i} onClick={()=>setLevel(i)}>{label}</button>)}</div><div className="niveis" aria-label="Modo">{['Praticar','Estudar'].map((label,i)=><button key={label} aria-pressed={mode===i} onClick={()=>setMode(i)}>{label}</button>)}</div></div>
-   <section id="conteudo"><h2 id="tt-study-title" tabIndex={-1}>{t.nome}</h2><p>{t.sobre}</p>{mode===1?<Suspense fallback={<p role="status">Carregando aulas…</p>}><StudyLessons key={tech+level} tech={tech} level={level} cache={lessonCache.current} records={records} onPractice={()=>setMode(0)}/></Suspense>:<Practice userId={user.id} key={tech+level} tech={tech} level={level} cache={cache.current} records={records} points={points} streak={streak} onCorrect={onCorrect} onFail={()=>store.resetStreak()}/>}</section>
+   <section id="conteudo"><h2 id="tt-study-title" tabIndex={-1}>{t.nome}</h2><p>{t.sobre}</p>{mode===1?<Suspense fallback={<p role="status">Carregando aulas…</p>}><StudyLessons key={tech+level} tech={tech} level={level} cache={lessonCache.current} records={records} onPractice={()=>setMode(0)}/></Suspense>:<Practice userId={user.id} key={tech+level} tech={tech} level={level} cache={cache.current} records={records} points={points} streak={streak} onCorrect={onCorrect} onFail={fail} onResolved={resolved}/>}</section>
    </div>
   </div>}
  </main>
