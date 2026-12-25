@@ -21,6 +21,7 @@ function Privacy(){return <>
   <li><strong>Login com Google:</strong> nome, e-mail e foto do perfil informados pelo Google. Não recebemos a sua senha do Google.</li>
   <li><strong>Estudo:</strong> questões concluídas, XP, sequência de acertos, conquistas, datas e questões marcadas para revisão. As respostas enviadas são conferidas no servidor.</li>
   <li><strong>Perfil de jogador:</strong> o apelido que você escolher e o saldo de moedas, calculado a partir das questões concluídas, além dos itens comprados e equipados na Loja. Moedas não têm valor em dinheiro.</li>
+  <li><strong>Ranking (opcional, desligado até você entrar):</strong> quem participa mostra aos demais usuários conectados o apelido, o avatar, o nível e a pontuação; nunca o nome completo ou o e-mail. Os três primeiros de cada temporada de 15 dias recebem moedas. Você pode sair a qualquer momento.</li>
   <li><strong>Pedidos de privacidade:</strong> o tipo e o texto que você enviar.</li>
   <li><strong>Registros técnicos:</strong> endereço IP, tipo de navegador e horário de acesso, registrados pelos provedores de hospedagem e banco de dados.</li>
  </ul>

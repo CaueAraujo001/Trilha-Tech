@@ -5,7 +5,7 @@ import { levelInfo } from '../services/gamification';
 
 const NICKNAME=/^[A-Za-zÀ-ÖØ-öø-ÿ0-9_]{3,20}$/;
 
-export function PlayerCard({userId,points,coins,avatar,banner,onStore}:{userId:string;points:number;coins:number|null;avatar?:string;banner?:string;onStore:()=>void}){
+export function PlayerCard({userId,points,coins,avatar,banner,onStore,onRanking}:{userId:string;points:number;coins:number|null;avatar?:string;banner?:string;onStore:()=>void;onRanking:()=>void}){
  const [nickname,setNickname]=useState(''),[draft,setDraft]=useState(''),[editing,setEditing]=useState(false);
  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{
@@ -21,6 +21,7 @@ export function PlayerCard({userId,points,coins,avatar,banner,onStore}:{userId:s
   try{
    const {error}=await supabase.from('trilha_profiles').upsert({user_id:userId,nickname:value},{onConflict:'user_id'});
    if(error?.code==='23505')setMessage('Esse apelido já está em uso.');
+   else if(error?.code==='23514')setMessage('Esse apelido não é permitido.');
    else if(error)throw error;
    else{setNickname(value);setEditing(false)}
   }catch{setMessage('Não foi possível salvar. Tente novamente.')}
@@ -35,6 +36,7 @@ export function PlayerCard({userId,points,coins,avatar,banner,onStore}:{userId:s
    <div className="tt-player-coins"><strong>🪙 {coins??'…'}</strong><span>moedas</span></div>
    <button type="button" onClick={()=>{setDraft(nickname);setMessage('');setEditing(!editing)}} aria-expanded={editing}>{nickname?'Editar apelido':'Criar apelido'}</button>
    <button type="button" onClick={onStore}>🛒 Loja</button>
+   <button type="button" onClick={onRanking}>🏆 Ranking</button>
   </div>
   {editing&&<form onSubmit={save}><label>Apelido<input value={draft} maxLength={20} onChange={e=>setDraft(e.target.value)} autoComplete="off"/></label><button disabled={busy}>Salvar</button></form>}
   <p role="status">{message}</p>

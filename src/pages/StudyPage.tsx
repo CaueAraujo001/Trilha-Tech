@@ -12,6 +12,7 @@ import { useMistakes } from '../hooks/useMistakes';
 import { LegalLinks } from './LegalPage';
 import { PrivacyRequest } from '../components/PrivacyRequest';
 import { PlayerCard } from '../components/PlayerCard';
+import { Ranking } from '../components/Ranking';
 import { Store } from '../components/Store';
 import { useStore } from '../hooks/useStore';
 import { levelInfo } from '../services/gamification';
@@ -24,7 +25,7 @@ const initialTheme=()=>{try{const theme=localStorage.getItem('trilha-tema');if(t
 export function StudyPage({user,holiday}:{user:User;holiday:boolean}){
  const [tech,setTech]=useState(currentTech),[level,setLevel]=useState(0),[mode,setMode]=useState(0);
  const [theme,setTheme]=useState(initialTheme),[logoutError,setLogoutError]=useState(''),[leaving,setLeaving]=useState(false);
- const [view,setView]=useState<'dashboard'|'choose'|'study'|'review'|'store'>('dashboard');
+ const [view,setView]=useState<'dashboard'|'choose'|'study'|'review'|'store'|'ranking'>('dashboard');
  const [notice,setNotice]=useState<{title:string;detail:string;levelUp:boolean}|null>(null);
  const baseline=useRef<{level:number;badges:Set<string>}|null>(null);
  const goDashboard=()=>{setView('dashboard');requestAnimationFrame(()=>document.getElementById('tt-dashboard-title')?.focus())};
@@ -41,6 +42,7 @@ export function StudyPage({user,holiday}:{user:User;holiday:boolean}){
  const shop=useStore(user.id,points,status==='synced');
  const skin=shop.equipped.theme;
  useEffect(()=>{if(!skin)return;document.documentElement.dataset.skin=skin;return()=>{delete document.documentElement.dataset.skin}},[skin]);
+ const openRanking=()=>{setView('ranking');requestAnimationFrame(()=>document.getElementById('tt-ranking-title')?.focus())};
  const openStore=()=>{setView('store');requestAnimationFrame(()=>document.getElementById('tt-store-title')?.focus())};
  const total=questionIds.size,done=Object.keys(records).length,t=T[tech];
  useEffect(()=>{const onHash=()=>setTech(currentTech());window.addEventListener('hashchange',onHash);return()=>window.removeEventListener('hashchange',onHash)},[]);
@@ -70,8 +72,9 @@ export function StudyPage({user,holiday}:{user:User;holiday:boolean}){
   {holiday&&<HolidayBanner/>}
   <div className="sync-strip" data-status={status}><span role="status">{statusText}</span>{status!=='syncing'&&status!=='synced'&&<button onClick={()=>void store.sync()}>Tentar novamente</button>}</div>
   {notice&&<div className={'tt-game-notice'+(notice.levelUp?' tt-level-up':'')} role="status"><span className="tt-notice-icon" aria-hidden="true">{notice.levelUp?'🏆':'🏅'}</span><div><strong>{notice.title}</strong><p>{notice.detail}</p></div><button aria-label="Fechar notificação" onClick={()=>setNotice(null)}>×</button></div>}
-  {view==='dashboard'&&<><PlayerCard userId={user.id} points={points} coins={shop.coins} avatar={shop.equipped.avatar} banner={shop.equipped.banner} onStore={openStore}/><section className="tt-dash-panel tt-review-call"><div><h3>Revisão de erros</h3><p>{toReview?toReview+(toReview===1?' questão para refazer.':' questões para refazer.'):'Nada para revisar por enquanto.'}</p></div><button disabled={!toReview} onClick={review}>Revisar agora →</button></section><Dashboard user={user} snapshot={snapshot} onStart={choose}/><PrivacyRequest/>
+  {view==='dashboard'&&<><PlayerCard userId={user.id} points={points} coins={shop.coins} avatar={shop.equipped.avatar} banner={shop.equipped.banner} onStore={openStore} onRanking={openRanking}/><section className="tt-dash-panel tt-review-call"><div><h3>Revisão de erros</h3><p>{toReview?toReview+(toReview===1?' questão para refazer.':' questões para refazer.'):'Nada para revisar por enquanto.'}</p></div><button disabled={!toReview} onClick={review}>Revisar agora →</button></section><Dashboard user={user} snapshot={snapshot} onStart={choose}/><PrivacyRequest/>
   </>}
+  {view==='ranking'&&<Ranking userId={user.id} onExit={goDashboard}/>}
   {view==='store'&&<Store store={shop} onExit={goDashboard}/>}
   {view==='review'&&<Review userId={user.id} ids={mistakeIds} records={records} onCorrect={onCorrect} onFail={fail} onResolved={resolved} onExit={goDashboard}/>}
   {view==='choose'&&<section className="tt-dash-panel tt-choose"><header><h2 id="tt-choose-title" tabIndex={-1}>Escolha sua tecnologia</h2><span>7 tecnologias</span></header><div className="tt-choose-grid">{Object.entries(T).map(([id,item])=>{const count=Q[id].reduce((sum,qs,l)=>sum+qs.filter((_,i)=>Object.hasOwn(records,questionKey(id,l,i))).length,0);return <button key={id} onClick={()=>openTechnology(id)}><span className="tt-dash-dot" style={{background:item.cor}} aria-hidden="true"/><strong>{item.nome}</strong><p>{item.sobre}</p><progress aria-label={'Progresso em '+item.nome} value={count} max={Q[id].flat().length}/><small>{count}/{Q[id].flat().length} questões · Estudar →</small></button>})}</div></section>}
