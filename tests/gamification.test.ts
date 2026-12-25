@@ -95,13 +95,13 @@ test('mesma questão em dois dispositivos é creditada uma única vez',async()=>
 test('20 conquistas calculadas a partir de métricas reais; histórico sem registros fictícios',()=>{
  const records=Object.fromEntries([...questionIds].map(id=>[id,20]));
  const stats=profileStats(records);
- assert.equal(stats.done,175);assert.equal(stats.technologies.length,7);
+ assert.equal(stats.done,187);assert.equal(stats.technologies.length,7);
  assert.equal(achievements(records,3500,20).filter(b=>b.unlocked).length,20);
  const empty={records:{},points:0,streak:0,best:0,history:[],status:'synced' as const,cacheSaved:true};
  assert.equal(dashboardAchievements(empty).filter(b=>b.unlocked).length,0);assert.deepEqual(activityHistory(empty),[]);
  const snap={...empty,records:{sql00:10,sql01:15},history:[{question_id:'sql00',xp:10,completed_at:'2026-12-25T02:00:00Z'},{question_id:'sql01',xp:15,bonus_xp:5,completed_at:'2026-12-25T02:15:00Z'}]};
  assert.deepEqual(activityHistory(snap).map(({date,done,xp,bonus})=>({date,done,xp,bonus})),[{date:'24/12/2026',done:2,xp:25,bonus:5}]);
- assert.deepEqual(Object.keys(T).map(id=>[Q[id][0].length,Q[id][1].length]),Array(7).fill([13,12]));
+ assert.deepEqual(Object.keys(T).map(id=>[Q[id][0].length,Q[id][1].length]),[[19,18],...Array(6).fill([13,12])]);
  assert(questionIds.has(questionKey('sql',1,11)));
 });
 

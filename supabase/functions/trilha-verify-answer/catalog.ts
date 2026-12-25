@@ -1,195 +1,7 @@
+// Cópia do servidor: só as questões. As aulas (T) ficam apenas no front-end.
 import { limpar } from "./validator.ts";
-export type Lesson = [string, string, string];
-export interface Technology {nome:string; cor:string; sobre:string; n:Lesson[][]}
 export interface AnswerPattern {flags:string; test:(input:string)=>boolean}
 export type Question = [string, AnswerPattern, string, string?];
-export const T: Record<string, Technology> ={
-sql:{nome:"SQL",cor:"#1d63d8",sobre:"A linguagem para consultar e alterar bancos de dados.",n:[[
-["Consultar dados","SELECT escolhe as colunas e FROM indica a tabela.",`SELECT nome, email
-FROM clientes;`],
-["Filtrar e ordenar","WHERE filtra as linhas e ORDER BY ordena o resultado.",`SELECT nome, idade
-FROM clientes
-WHERE idade >= 18
-ORDER BY nome;`],
-["Inserir, atualizar e apagar","Cuidado: UPDATE ou DELETE sem WHERE afeta a tabela inteira.",`INSERT INTO clientes (nome, idade) VALUES ('Ana', 30);
-UPDATE clientes SET idade = 31 WHERE nome = 'Ana';
-DELETE FROM clientes WHERE nome = 'Ana';`]],[
-["Juntar tabelas","JOIN combina linhas relacionadas. LEFT JOIN mantém também quem não tem par.",`SELECT c.nome, p.total
-FROM clientes c
-LEFT JOIN pedidos p ON p.cliente_id = c.id;`],
-["Agrupar","GROUP BY resume os dados e HAVING filtra os grupos.",`SELECT cliente_id, SUM(total) AS gasto
-FROM pedidos
-GROUP BY cliente_id
-HAVING SUM(total) > 500;`],
-["CTE e índice","WITH organiza consultas longas. Índices aceleram buscas frequentes.",`CREATE INDEX idx_pedidos_cliente ON pedidos (cliente_id);
-
-WITH grandes AS (
-  SELECT * FROM pedidos WHERE total > 1000
-)
-SELECT COUNT(*) FROM grandes;`]]]},
-git:{nome:"Git",cor:"#c2410c",sobre:"Controle de versão: guarda o histórico do seu projeto.",n:[[
-["Começar um repositório","Crie um novo ou copie um que já existe.",`git init
-git clone https://github.com/usuario/projeto.git`],
-["Salvar mudanças","add prepara os arquivos e commit registra uma versão.",`git status
-git add .
-git commit -m "Adiciona tela de login"`],
-["Sincronizar","pull traz as novidades do servidor e push envia as suas.",`git pull
-git push
-git log --oneline`]],[
-["Trabalhar com branches","Desenvolva em paralelo e una quando estiver pronto.",`git switch -c nova-funcao
-# faça seus commits
-git switch main
-git merge nova-funcao`],
-["Guardar trabalho pela metade","stash separa as mudanças sem criar um commit.",`git stash
-git switch main
-git switch -
-git stash pop`],
-["Desfazer com segurança","revert cria um commit que anula outro. reset --hard apaga trabalho, use com cautela.",`git revert a1b2c3d
-git restore arquivo.txt   # descarta a edição local
-git reset --soft HEAD~1   # desfaz o commit, mantém os arquivos`]]]},
-python:{nome:"Python",cor:"#0f766e",sobre:"Linguagem de leitura fácil, usada em automação, dados e web.",n:[[
-["Variáveis","Não é preciso declarar o tipo.",`nome = "Ana"
-idade = 25
-print(f"{nome} tem {idade} anos")`],
-["Decisões e repetições","A indentação define os blocos.",`for n in range(1, 6):
-    if n % 2 == 0:
-        print(n, "é par")
-    else:
-        print(n, "é ímpar")`],
-["Funções","Agrupam um código para reutilizar.",`def somar(a, b):
-    return a + b
-
-print(somar(2, 3))`]],[
-["Compreensão de listas","Cria listas em uma linha.",`quadrados = [n * n for n in range(10) if n % 2 == 0]`],
-["Classes","dataclass reduz o código repetitivo.",`from dataclasses import dataclass
-
-@dataclass
-class Produto:
-    nome: str
-    preco: float`],
-["Arquivos e erros","with fecha o arquivo e except trata a falha.",`try:
-    with open("dados.txt", encoding="utf-8") as f:
-        print(f.read())
-except FileNotFoundError:
-    print("Arquivo não encontrado")`]]]},
-js:{nome:"JavaScript",cor:"#8a6100",sobre:"A linguagem da web, no navegador e no servidor (Node.js).",n:[[
-["Variáveis","Use const por padrão e let quando o valor mudar.",`const nome = "Ana";
-let pontos = 0;
-pontos += 10;
-console.log(nome, pontos);`],
-["Funções","Há a forma tradicional e a arrow function.",`function somar(a, b) { return a + b; }
-const dobrar = x => x * 2;`],
-["Listas e repetição","Arrays guardam vários valores.",`const frutas = ["uva", "manga"];
-frutas.push("caju");
-for (const f of frutas) console.log(f);`]],[
-["map, filter e reduce","Transformam listas sem alterar a original.",`const total = [10, 25, 40]
-  .filter(v => v > 15)
-  .map(v => v * 2)
-  .reduce((soma, v) => soma + v, 0); // 130`],
-["Código assíncrono","await espera uma resposta sem travar a página.",`async function buscar() {
-  const r = await fetch("https://api.github.com/users/octocat");
-  if (!r.ok) throw new Error(r.status);
-  return r.json();
-}`],
-["Desestruturação","Extrai valores de objetos e listas.",`const usuario = { nome: "Ana", cidade: "Manaus" };
-const { nome, cidade } = usuario;
-const copia = { ...usuario, ativo: true };`]]]},
-docker:{nome:"Docker",cor:"#0369a1",sobre:"Empacota a aplicação em contêineres que rodam igual em qualquer máquina.",n:[[
-["Primeiro contêiner","Baixa a imagem e a executa. Abra localhost:8080.",`docker run -d -p 8080:80 --name web nginx`],
-["Gerenciar contêineres","Liste, veja os logs, pare e remova.",`docker ps -a
-docker logs web
-docker stop web
-docker rm web`],
-["Criar sua imagem","Salve como Dockerfile e faça o build.",`FROM python:3.13-slim
-WORKDIR /app
-COPY . .
-CMD ["python", "app.py"]
-
-# no terminal:
-docker build -t meu-app .
-docker run meu-app`]],[
-["Volumes","Mantêm os dados mesmo se o contêiner for removido.",`docker volume create dados
-docker run -d -e POSTGRES_PASSWORD=troque-isto \\
-  -v dados:/var/lib/postgresql/data postgres:17`],
-["Redes","Contêineres na mesma rede se encontram pelo nome.",`docker network create minha-rede
-docker run -d --network minha-rede --name cache redis`],
-["Docker Compose","Sobe vários serviços com um arquivo compose.yaml.",`services:
-  web:
-    build: .
-    ports: ["8000:8000"]
-  cache:
-    image: redis
-
-# docker compose up -d`]]]},
-ansible:{nome:"Ansible",cor:"#b91c1c",sobre:"Automatiza a configuração de servidores via SSH.",n:[[
-["Inventário","O arquivo hosts.ini lista os servidores.",`[web]
-192.168.0.10 ansible_user=ubuntu`],
-["Testar a conexão","Comandos ad-hoc executam uma tarefa rápida.",`ansible all -i hosts.ini -m ping
-ansible web -i hosts.ini -a "uptime"`],
-["Primeiro playbook","Um arquivo YAML descreve o estado desejado.",`- hosts: web
-  become: true
-  tasks:
-    - name: Instalar nginx
-      ansible.builtin.apt:
-        name: nginx
-        state: present
-        update_cache: true
-
-# ansible-playbook -i hosts.ini site.yml`]],[
-["Variáveis e templates","Templates Jinja2 geram arquivos a partir de variáveis.",`  vars:
-    porta: 8080
-  tasks:
-    - ansible.builtin.template:
-        src: site.conf.j2
-        dest: /etc/nginx/conf.d/site.conf`],
-["Handlers","Rodam apenas quando uma tarefa notifica uma mudança.",`      notify: Recarregar nginx
-  handlers:
-    - name: Recarregar nginx
-      ansible.builtin.service:
-        name: nginx
-        state: reloaded`],
-["Roles e Vault","Roles organizam o projeto e o Vault criptografa segredos.",`ansible-galaxy init roles/webserver
-ansible-vault encrypt group_vars/all/segredos.yml
-ansible-playbook -i hosts.ini site.yml --ask-vault-pass`]]]},
-terraform:{nome:"Terraform",cor:"#6d28d9",sobre:"Cria infraestrutura a partir de código.",n:[[
-["Primeiro recurso","Em main.tf. Este exemplo cria um arquivo local, sem precisar de nuvem.",`resource "local_file" "ola" {
-  filename = "ola.txt"
-  content  = "Olá, Terraform!"
-}`],
-["Ciclo básico","Sempre leia o plano antes de aplicar.",`terraform init
-terraform plan
-terraform apply
-terraform destroy`],
-["Variáveis","Deixam o código reutilizável.",`variable "mensagem" {
-  type    = string
-  default = "Olá"
-}
-# use como: content = var.mensagem`]],[
-["Outputs e state","O state registra o que foi criado. Não o envie ao Git.",`output "caminho" {
-  value = local_file.ola.filename
-}
-
-# terraform state list`],
-["Módulos","Reaproveitam blocos de infraestrutura.",`module "rede" {
-  source = "./modules/rede"
-  nome   = "producao"
-}`],
-["for_each e backend remoto","Crie vários recursos e compartilhe o state com a equipe.",`terraform {
-  backend "s3" {
-    bucket       = "meu-state"
-    key          = "app/terraform.tfstate"
-    region       = "sa-east-1"
-    use_lockfile = true
-  }
-}
-
-resource "local_file" "varios" {
-  for_each = toset(["a", "b"])
-  filename = each.key
-  content  = each.key
-}`]]]}};
-
-// Cada questão: [enunciado, padrão aceito, resposta modelo]
 export const Q: Record<string, Question[][]> ={
 sql:[[
 ['Liste o nome e o email de todos os registros da tabela clientes.',/^select (nome,email|email,nome) from clientes$/i,'SELECT nome, email FROM clientes;'],
@@ -445,12 +257,24 @@ sql:[[
 ['Na tabela produtos, mostre somente as colunas nome e preco, ordenando pelo nome em ordem crescente.','SELECT nome, preco FROM produtos ORDER BY nome ASC¦SELECT nome, preco FROM produtos ORDER BY nome','ORDER BY fica depois de FROM. ASC indica ordem crescente, que também é a ordem padrão.'],
 ['Insira na tabela clientes um registro com a coluna nome valendo Ana. Informe explicitamente a coluna.','INSERT INTO clientes (nome) VALUES (\'Ana\')','INSERT INTO recebe a tabela e as colunas; VALUES contém os valores correspondentes.'],
 ['Em um banco de treino, altere o preco do produto de id 7 para 50 na tabela produtos.','UPDATE produtos SET preco = 50 WHERE id = 7','UPDATE escolhe a tabela, SET define o novo valor e WHERE restringe a alteração a um registro.'],
-['Mostre a coluna nome da tabela clientes somente para as cidades Recife ou Natal. Use IN.','SELECT nome FROM clientes WHERE cidade IN (\'Recife\', \'Natal\')¦SELECT nome FROM clientes WHERE cidade IN (\'Natal\', \'Recife\')','IN permite verificar se uma coluna coincide com algum valor de uma lista entre parênteses.']
+['Mostre a coluna nome da tabela clientes somente para as cidades Recife ou Natal. Use IN.','SELECT nome FROM clientes WHERE cidade IN (\'Recife\', \'Natal\')¦SELECT nome FROM clientes WHERE cidade IN (\'Natal\', \'Recife\')','IN permite verificar se uma coluna coincide com algum valor de uma lista entre parênteses.'],
+["Mostre todas as colunas dos produtos com preco maior que 50 e estoque maior que 0. Use AND.","SELECT * FROM produtos WHERE preco > 50 AND estoque > 0¦SELECT * FROM produtos WHERE estoque > 0 AND preco > 50","AND exige que as duas condições sejam verdadeiras na mesma linha."],
+["Mostre a coluna nome dos clientes que moram em Recife ou têm idade maior que 60. Use a tabela clientes e OR.","SELECT nome FROM clientes WHERE cidade = 'Recife' OR idade > 60¦SELECT nome FROM clientes WHERE idade > 60 OR cidade = 'Recife'","OR aceita a linha quando pelo menos uma das condições é verdadeira."],
+["Mostre todas as colunas dos clientes cuja cidade é diferente de Natal. Use a tabela clientes.","SELECT * FROM clientes WHERE cidade <> 'Natal'¦SELECT * FROM clientes WHERE cidade != 'Natal'¦SELECT * FROM clientes WHERE cidade!='Natal'¦SELECT * FROM clientes WHERE NOT cidade = 'Natal'","O operador <> significa diferente; textos ficam entre aspas simples."],
+["Mostre a coluna nome da tabela produtos, exibindo o título da coluna como produto. Use um apelido.","SELECT nome AS produto FROM produtos¦SELECT nome produto FROM produtos","AS dá um apelido à coluna no resultado, sem alterar a tabela."],
+["Mostre o nome de cada produto e o preco multiplicado por 2, chamando o cálculo de dobro. Use a tabela produtos.","SELECT nome, preco * 2 AS dobro FROM produtos¦SELECT nome, preco * 2 dobro FROM produtos","O asterisco entre valores multiplica; AS nomeia a coluna calculada."],
+["Mostre nome e o preco multiplicado por estoque, chamando o cálculo de valor_estoque. Use a tabela produtos.","SELECT nome, preco * estoque AS valor_estoque FROM produtos¦SELECT nome, estoque * preco AS valor_estoque FROM produtos¦SELECT nome, preco * estoque valor_estoque FROM produtos¦SELECT nome, estoque * preco valor_estoque FROM produtos","Um cálculo pode usar duas colunas da mesma linha."]
 ],[
 ['Some todos os valores da coluna total da tabela pedidos. Mostre a coluna calculada com o nome faturamento.','SELECT SUM(total) AS faturamento FROM pedidos¦SELECT SUM(total) faturamento FROM pedidos','SUM realiza a soma da coluna. O apelido pode ser definido com AS.'],
 ['Mostre nome e o total dos pedidos de todos os clientes, incluindo aqueles sem pedidos. Use os apelidos c para clientes e p para pedidos; c.id corresponde a p.cliente_id. Mostre c.nome e p.total.','SELECT c.nome, p.total FROM clientes c LEFT JOIN pedidos p ON c.id = p.cliente_id¦SELECT c.nome, p.total FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id¦SELECT c.nome, p.total FROM clientes AS c LEFT JOIN pedidos AS p ON c.id = p.cliente_id','LEFT JOIN preserva todas as linhas da tabela da esquerda, mesmo sem correspondência na tabela da direita.'],
 ['Crie um índice chamado idx_cliente_email na coluna email da tabela clientes, sem exigir valores únicos.','CREATE INDEX idx_cliente_email ON clientes (email)','CREATE INDEX recebe o nome do índice, ON indica a tabela e os parênteses contêm a coluna.'],
-['Mostre o maior preço existente na coluna preco da tabela produtos.','SELECT MAX(preco) FROM produtos','MAX retorna o maior valor de uma coluna numérica. MIN retornaria o menor.']
+['Mostre o maior preço existente na coluna preco da tabela produtos.','SELECT MAX(preco) FROM produtos','MAX retorna o maior valor de uma coluna numérica. MIN retornaria o menor.'],
+["Mostre todas as colunas dos produtos com preco acima da média dos preços. Use uma subconsulta.","SELECT * FROM produtos WHERE preco > (SELECT AVG(preco) FROM produtos)","A consulta entre parênteses calcula a média, e a externa compara cada preço com ela."],
+["Mostre a coluna nome dos clientes que têm pedido. Use IN com uma subconsulta: pedidos.cliente_id corresponde a clientes.id.","SELECT nome FROM clientes WHERE id IN (SELECT cliente_id FROM pedidos)","A subconsulta devolve a lista de ids, e IN verifica se o id do cliente está nela."],
+["Mostre todas as colunas do produto mais caro. Use uma subconsulta com MAX na tabela produtos.","SELECT * FROM produtos WHERE preco = (SELECT MAX(preco) FROM produtos)","Primeiro descubra o maior preço, depois filtre as linhas que têm esse valor."],
+["Mostre nome e uma coluna faixa: o texto caro quando preco for maior que 100, senão barato. Use a tabela produtos.","SELECT nome, CASE WHEN preco > 100 THEN 'caro' ELSE 'barato' END AS faixa FROM produtos¦SELECT nome, CASE WHEN preco > 100 THEN 'caro' ELSE 'barato' END faixa FROM produtos","CASE começa a regra, WHEN e THEN tratam a condição, ELSE o restante e END encerra."],
+["Junte em uma única lista, sem repetições, a coluna cidade das tabelas clientes e fornecedores.","SELECT cidade FROM clientes UNION SELECT cidade FROM fornecedores¦SELECT cidade FROM fornecedores UNION SELECT cidade FROM clientes","UNION empilha os resultados de duas consultas e remove duplicidades."],
+["Junte a coluna cidade das tabelas clientes e fornecedores mantendo todas as repetições.","SELECT cidade FROM clientes UNION ALL SELECT cidade FROM fornecedores¦SELECT cidade FROM fornecedores UNION ALL SELECT cidade FROM clientes","UNION ALL empilha os resultados sem remover linhas repetidas."]
 ]],
 git:[[
 ['Copie o repositório https://github.com/exemplo/projeto.git para seu computador.','git clone https://github.com/exemplo/projeto.git','clone cria uma cópia local do repositório a partir da URL informada.'],

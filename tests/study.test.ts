@@ -4,22 +4,22 @@ import { Q } from '../src/data/catalog';
 import { studyLessons } from '../src/data/studyLessons';
 import { studyModules } from '../src/data/studyModules';
 
-test('56 aulas cobrem todas as 175 questões sem duplicar índices',()=>{
+test('60 aulas cobrem todas as 187 questões sem duplicar índices',()=>{
   assert.deepEqual(Object.keys(studyLessons).sort(),Object.keys(Q).sort());
   let count=0,total=0;
   for(const [tech,levels] of Object.entries(Q)){
     assert.equal(studyLessons[tech].length,levels.length);
     for(const [level,questions] of levels.entries()){
       const lessons=studyLessons[tech][level];
-      assert.equal(lessons.length,4);
+      assert.equal(lessons.length,tech==='sql'?6:4);
       count+=lessons.length;
       const indexes=lessons.flatMap(lesson=>lesson.exercises).sort((a,b)=>a-b);
       assert.deepEqual(indexes,questions.map((_,index)=>index),tech+':'+level);
       total+=indexes.length;
     }
   }
-  assert.equal(count,56);
-  assert.equal(total,175);
+  assert.equal(count,60);
+  assert.equal(total,187);
 });
 test('todas as aulas têm teoria, exemplo, etapas, analogia, erro comum e aplicação',()=>{
   for(const lesson of Object.values(studyLessons).flat(2)){

@@ -25,9 +25,9 @@ const ids=new Set(['sql00','sql01','git10']);
 test('catálogo ampliado: tecnologias, níveis e IDs únicos',()=>{
  assert.equal(Object.keys(T).length,7);
  assert.equal(questionIds.size,Object.values(Q).flat(2).length);
- assert.equal(questionIds.size,175);
+ assert.equal(questionIds.size,187);
  for(const [tech,levels] of Object.entries(Q)){
-  assert.deepEqual(levels.map(q=>q.length),[13,12]);
+  assert.deepEqual(levels.map(q=>q.length),levels===Q.sql?[19,18]:[13,12]);
   for(let l=0;l<2;l++)for(let i=0;i<8;i++)assert(questionIds.has(questionKey(tech,l,i)));
  }
  assert.equal(questionKey('sql',0,0),'sql00');
@@ -84,7 +84,7 @@ test('conflito de XP no mesmo id mantém o primeiro valor remoto',async()=>{
 });
 
 
-test('as 175 respostas modelo são aceitas e as questões têm dicas próprias',()=>{
+test('as 187 respostas modelo são aceitas e as questões têm dicas próprias',()=>{
  for(const [tech,levels] of Object.entries(Q))for(const [l,questions] of levels.entries())for(const [i,question] of questions.entries()){
   const id=questionKey(tech,l,i);
   assert(corrigir(question,question[2])[0],id);
