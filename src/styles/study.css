@@ -28,6 +28,19 @@
 .tt-study-header h3 { font-size: 18px; margin: 0; }
 .tt-study-header p { font-size: 13px; margin: 2px 0; }
 .tt-study-header button { font-size: 13px; }
+.tt-modules { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-bottom: 15px; }
+#study-app .tt-modules button {
+  display: flex; flex-direction: column; align-items: stretch; gap: 5px; min-width: 0; padding: 13px;
+  white-space: normal; text-align: left; color: var(--ink); background: var(--lesson-surface);
+  border: 1px solid var(--line); border-radius: 13px;
+}
+#study-app .tt-modules button[aria-pressed="true"] { border-color: var(--accent); background: var(--lesson-soft); }
+.tt-modules span, .tt-modules small, .tt-module-label { font-size: 12px; opacity: .8; }
+.tt-modules strong { font-family: 'Pixelify Sans',system-ui,sans-serif; font-size: 17px; font-weight: 500; font-variant-ligatures: none; }
+.tt-modules progress { width: 100%; }
+.tt-lesson-nav > div { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.tt-module-label { margin: 4px 9px 0; font-weight: 700; text-transform: uppercase; }
+@media (max-width: 560px) { .tt-modules { grid-template-columns: 1fr; } }
 .tt-study-layout { display: grid; grid-template-columns: minmax(170px,.32fr) minmax(0,1fr); gap: 15px; align-items: start; }
 .tt-lesson-nav {
   margin: 0; padding: 8px; gap: 5px; border: 1px solid var(--line);

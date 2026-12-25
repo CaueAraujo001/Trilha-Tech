@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Q } from '../src/data/catalog';
 import { studyLessons } from '../src/data/studyLessons';
+import { studyModules } from '../src/data/studyModules';
 
 test('56 aulas cobrem todas as 175 questões sem duplicar índices',()=>{
   assert.deepEqual(Object.keys(studyLessons).sort(),Object.keys(Q).sort());
@@ -31,5 +32,16 @@ test('todas as aulas têm teoria, exemplo, etapas, analogia, erro comum e aplica
     assert(lesson.mistake.length>20);
     assert(lesson.application.length>20);
     assert(lesson.exercises.length>0);
+  }
+});
+
+test('os módulos cobrem cada aula exatamente uma vez',()=>{
+  assert.deepEqual(Object.keys(studyModules).sort(),Object.keys(studyLessons).sort());
+  for(const [tech,levels] of Object.entries(studyModules)){
+    assert.equal(levels.length,studyLessons[tech].length);
+    for(const [level,modules] of levels.entries()){
+      assert(modules.every(module=>module.title.trim().length>0));
+      assert.deepEqual(modules.flatMap(module=>module.lessons),studyLessons[tech][level].map((_,index)=>index),tech+':'+level);
+    }
   }
 });

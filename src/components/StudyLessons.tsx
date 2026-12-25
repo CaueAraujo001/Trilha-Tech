@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Q } from '../data/catalog';
+import { Q, questionKey } from '../data/catalog';
+import { studyModules } from '../data/studyModules';
 import { studyLessons, type StudyLesson } from '../data/studyLessons';
 import { corrigir } from '../utils/validator';
 import '../styles/study.css';
@@ -62,12 +63,17 @@ function LessonPractice({tech,level,lesson}:{tech:string;level:number;lesson:Stu
   </section>;
 }
 
-export function StudyLessons({tech,level,cache,onPractice}:{tech:string;level:number;cache:Map<string,number>;onPractice:()=>void}) {
+export function StudyLessons({tech,level,cache,records,onPractice}:{tech:string;level:number;cache:Map<string,number>;records:object;onPractice:()=>void}) {
   const lessons=studyLessons[tech][level];
   const key=tech+':'+level;
   const [selected,setSelected]=useState(()=>Math.min(Math.max(cache.get(key)??0,0),lessons.length-1));
   const heading=useRef<HTMLHeadingElement>(null);
   const current=lessons[selected];
+  const modules=studyModules[tech][level].map(module=>{
+    const questions=module.lessons.flatMap(index=>lessons[index].exercises);
+    const solved=questions.filter(index=>Object.hasOwn(records,questionKey(tech,level,index))).length;
+    return {...module,solved,total:questions.length};
+  });
   const select=(index:number)=>{
     if(index<0||index>=lessons.length||index===selected)return;
     cache.set(key,index);
@@ -76,15 +82,26 @@ export function StudyLessons({tech,level,cache,onPractice}:{tech:string;level:nu
   };
   return <div className="tt-study">
     <header className="tt-study-header">
-      <div><h3>Trilha de aprendizagem</h3><p>{lessons.length} aulas · {Q[tech][level].length} exercícios de fixação</p></div>
+      <div><h3>Trilha de aprendizagem</h3><p>{modules.length} módulos · {lessons.length} aulas · {Q[tech][level].length} exercícios de fixação</p></div>
       <button onClick={onPractice}>Ir para praticar →</button>
     </header>
+    <div className="tt-modules">
+      {modules.map((module,index)=><button key={module.title} aria-pressed={module.lessons.includes(selected)} onClick={()=>select(module.lessons[0])}>
+        <span>Módulo {index+1}{module.solved===module.total?' · ✓ Concluído':''}</span>
+        <strong>{module.title}</strong>
+        <progress aria-label={'Progresso no módulo '+module.title} value={module.solved} max={module.total}/>
+        <small>{module.solved} de {module.total} questões resolvidas em Praticar</small>
+      </button>)}
+    </div>
     <div className="tt-study-layout">
       <nav className="tt-lesson-nav" aria-label="Aulas deste nível">
-        {lessons.map((lesson,index)=><button key={lesson.title} aria-pressed={index===selected} onClick={()=>select(index)}>
-          <span className="tt-lesson-number">{String(index+1).padStart(2,'0')}</span>
-          <span><strong>{lesson.title}</strong><small>{lesson.exercises.length} {lesson.exercises.length===1?'exercício':'exercícios'}</small></span>
-        </button>)}
+        {modules.map((module,position)=><div key={module.title} role="group" aria-label={'Módulo '+(position+1)+': '+module.title}>
+          <p className="tt-module-label">Módulo {position+1}</p>
+          {module.lessons.map(index=><button key={lessons[index].title} aria-pressed={index===selected} onClick={()=>select(index)}>
+            <span className="tt-lesson-number">{String(index+1).padStart(2,'0')}</span>
+            <span><strong>{lessons[index].title}</strong><small>{lessons[index].exercises.length} {lessons[index].exercises.length===1?'exercício':'exercícios'}</small></span>
+          </button>)}
+        </div>)}
       </nav>
       <article className="tt-lesson-article" aria-labelledby="tt-lesson-title">
         <header className="tt-lesson-heading">

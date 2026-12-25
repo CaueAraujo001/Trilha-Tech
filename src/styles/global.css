@@ -272,7 +272,7 @@ body{min-height:100vh;background-color:var(--bg);background-image:radial-gradien
 @font-face{font-family:'Pixelify Sans';font-weight:700;font-display:swap;src:url('../assets/fonts/pixelify-sans-latin-700-normal.woff2') format('woff2')}
 .auth-shell .auth-art-copy h2,.auth-shell .auth-art-copy p,.auth-shell .auth-xmas strong,.auth-shell .auth-panel h2,
 #study-app .sidebar nav button,#study-app .tt-choose-grid button strong,#study-app #tt-choose-title,#study-app #tt-study-title,
-#study-app .tt-dash-tech strong,#study-app .tt-dash-identity h2,#study-app .tt-dash-most,#study-app .study-holiday-copy strong{font-family:'Pixelify Sans',system-ui,sans-serif;letter-spacing:0;word-spacing:.08em}
+#study-app .tt-dash-tech strong,#study-app .tt-dash-identity h2,#study-app .tt-dash-most,#study-app .study-holiday-copy strong{font-family:'Pixelify Sans',system-ui,sans-serif;letter-spacing:0;word-spacing:.08em;font-variant-ligatures:none}
 .auth-shell .auth-art-copy h2{font-weight:700;line-height:1.12}
 .auth-shell .auth-art-copy p{font-weight:500}
 #study-app .sidebar nav button{font-size:16px;font-weight:500}
