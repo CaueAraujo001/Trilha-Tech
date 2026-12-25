@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Q,questionKey } from '../data/catalog';
 import { corrigir } from '../utils/validator';
 import type { Records } from '../services/progress';
-type Answer={v:string;msg:string;color:string;ok?:boolean;seen?:boolean};
+type Answer={v:string;msg:string;color:string;ok?:boolean;seen?:boolean;attempts?:number};
 export type PracticeState={order:number[];pos:number;answers:Record<number,Answer>};
 export type PracticeCache=Map<string,PracticeState>;
 function shuffle(n:number){
@@ -24,10 +24,11 @@ export function Practice({tech,level,cache,records,points,streak,onCorrect,onFai
  const update=(next:Answer)=>save({...state,answers:{...state.answers,[index]:next}});
  const move=(direction:number)=>{setFeedback(null);save({...state,pos:(state.pos+direction+qs.length)%qs.length});editor.current?.focus()};
  const check=()=>{
-  const [ok,msg]=corrigir(ex,answer.v);
+  const attempts=(answer.attempts||0)+(answer.v.trim()?1:0);
+  const [ok,msg]=corrigir(ex,answer.v,attempts);
   const celebrate=ok&&!solved&&!answer.seen&&!answer.ok;
-  setFeedback({id,kind:ok?'correct':'incorrect',celebrate,serial:++serial.current});
-  update({...answer,ok,msg:ok?msg+' Enter vai para a próxima.':msg,color:ok?'#16a34a':'#dc2626'});
+  setFeedback(answer.v.trim()?{id,kind:ok?'correct':'incorrect',celebrate,serial:++serial.current}:null);
+  update({...answer,attempts:ok?0:attempts,ok,msg:ok?msg+' Enter vai para a próxima.':msg,color:ok?'#16a34a':'#dc2626'});
   if(ok&&!solved&&!answer.seen)onCorrect(id);else if(!ok&&answer.v.trim())onFail();
   editor.current?.focus();
  };
@@ -42,3 +43,4 @@ export function Practice({tech,level,cache,records,points,streak,onCorrect,onFai
   </div>
  </>
 }
+
