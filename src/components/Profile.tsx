@@ -26,8 +26,7 @@ export function profileStats(records: Snapshot['records']) {
 
 
 export function dashboardAchievements(snapshot:Snapshot){
- const stats=profileStats(snapshot.records);
- return achievements(stats.done,snapshot.points,snapshot.best,stats.technologies);
+ return achievements(snapshot.records,snapshot.points,snapshot.best);
 }
 
 export function activityHistory(snapshot:Snapshot){
