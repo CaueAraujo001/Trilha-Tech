@@ -1,4 +1,4 @@
-import { useEffect,useRef,useState } from 'react';
+import { lazy,Suspense,useEffect,useRef,useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../services/supabase';
 import { useProgress } from '../hooks/useProgress';
@@ -9,6 +9,8 @@ import { Practice,type PracticeCache } from '../components/Practice';
 import { Profile } from '../components/Profile';
 import '../styles/profile.css';
 
+const StudyLessons=lazy(()=>import('../components/StudyLessons').then(module=>({default:module.StudyLessons})));
+
 const currentTech=()=>{const id=location.hash.slice(1);return Object.hasOwn(T,id)?id:'sql'};
 const initialTheme=()=>{try{const theme=localStorage.getItem('trilha-tema');if(theme==='light'||theme==='dark')return theme}catch{}return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'};
 export function StudyPage({user,holiday}:{user:User;holiday:boolean}){
@@ -18,6 +20,7 @@ export function StudyPage({user,holiday}:{user:User;holiday:boolean}){
  const profileButton=useRef<HTMLButtonElement>(null);
  const openProfile=()=>{setProfileOpen(true)};
  const closeProfile=()=>{setProfileOpen(false);requestAnimationFrame(()=>profileButton.current?.focus())};
+ const lessonCache=useRef<Map<string,number>>(new Map());
  const cache=useRef<PracticeCache>(new Map());const {store,snapshot}=useProgress(user.id);
  const {records,points,status,cacheSaved}=snapshot;
  const total=questionIds.size,done=Object.keys(records).length,t=T[tech];
@@ -38,8 +41,9 @@ export function StudyPage({user,holiday}:{user:User;holiday:boolean}){
    <aside className="sidebar"><h2>Tecnologias</h2><nav aria-label="Tecnologias">{Object.entries(T).map(([id,item])=><button key={id} aria-pressed={id===tech} onClick={()=>{location.hash=id;setTech(id)}}><span className="dot" style={{background:item.cor}}/>{item.nome}<span className="tech-count">{Q[id].reduce((sum,questions,l)=>sum+questions.filter((_,i)=>Object.hasOwn(records,questionKey(id,l,i))).length,0)}/{Q[id].flat().length}</span></button>)}</nav>
    <div className="sidebar-footer"><span>Seu progresso</span><strong>{Math.round(done/total*100)}%</strong><progress aria-label="Progresso geral" max={total} value={done}/>{done} de {total} questões</div></aside>
    <div className="content"><div className="controls"><div className="niveis" aria-label="Nível">{['Iniciante','Intermediário'].map((label,i)=><button key={label} aria-pressed={level===i} onClick={()=>setLevel(i)}>{label}</button>)}</div><div className="niveis" aria-label="Modo">{['Praticar','Estudar'].map((label,i)=><button key={label} aria-pressed={mode===i} onClick={()=>setMode(i)}>{label}</button>)}</div></div>
-   <section id="conteudo"><h2>{t.nome}</h2><p>{t.sobre}</p>{mode===1?<ol>{t.n[level].map(([title,desc,code],i)=><li key={i}><h3>{title}</h3><p>{desc}</p><pre><code>{code}</code></pre></li>)}</ol>:<Practice key={tech+level} tech={tech} level={level} cache={cache.current} records={records} points={points} streak={streak} onCorrect={onCorrect} onFail={()=>setStreak(0)}/>}</section>
+   <section id="conteudo"><h2>{t.nome}</h2><p>{t.sobre}</p>{mode===1?<Suspense fallback={<p role="status">Carregando aulas…</p>}><StudyLessons key={tech+level} tech={tech} level={level} cache={lessonCache.current} onPractice={()=>setMode(0)}/></Suspense>:<Practice key={tech+level} tech={tech} level={level} cache={cache.current} records={records} points={points} streak={streak} onCorrect={onCorrect} onFail={()=>setStreak(0)}/>}</section>
    </div>
   </div>
  </main>
 }
+
