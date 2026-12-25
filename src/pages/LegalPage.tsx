@@ -20,7 +20,7 @@ function Privacy(){return <>
   <li><strong>Cadastro:</strong> nome, e-mail e senha. A senha é guardada de forma criptografada pelo serviço de autenticação.</li>
   <li><strong>Login com Google:</strong> nome, e-mail e foto do perfil informados pelo Google. Não recebemos a sua senha do Google.</li>
   <li><strong>Estudo:</strong> questões concluídas, XP, sequência de acertos, conquistas, datas e questões marcadas para revisão. As respostas enviadas são conferidas no servidor.</li>
-  <li><strong>Perfil de jogador:</strong> o apelido que você escolher e o saldo de moedas, calculado a partir das questões concluídas. Moedas não têm valor em dinheiro.</li>
+  <li><strong>Perfil de jogador:</strong> o apelido que você escolher e o saldo de moedas, calculado a partir das questões concluídas, além dos itens comprados e equipados na Loja. Moedas não têm valor em dinheiro.</li>
   <li><strong>Pedidos de privacidade:</strong> o tipo e o texto que você enviar.</li>
   <li><strong>Registros técnicos:</strong> endereço IP, tipo de navegador e horário de acesso, registrados pelos provedores de hospedagem e banco de dados.</li>
  </ul>
