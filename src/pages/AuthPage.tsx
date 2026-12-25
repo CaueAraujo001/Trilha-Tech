@@ -50,7 +50,7 @@ export function AuthPage({recovering,loading,holiday,onRecoveryDone}:{recovering
     {mode==='login'&&<div className="auth-forgot-row"><button className="link" type="button" onClick={()=>switchMode('forgot')}>Esqueci minha senha</button></div>}
     <button className="primary" disabled={loading||busy}>{busy?'Aguarde…':wording[mode][2]}</button>
    </form>
-   {(mode==='login'||mode==='signup')&&<button className="auth-google" type="button" disabled={loading||busy} onClick={google}>Continuar com Google</button>}
+   {(mode==='login'||mode==='signup')&&<button className="auth-google" type="button" disabled={loading||busy} onClick={google}><img src="https://developers.google.com/static/identity/images/g-logo.png" alt="" width={20} height={20}/>Continuar com Google</button>}
    <p id="auth-status" role="status">{loading?'Conectando…':status}</p>
    {mode!=='reset'&&<div className="auth-alternate">{mode==='login'?'Ainda não tem conta?':mode==='signup'?'Já tem uma conta?':''}<button className="link" type="button" onClick={()=>switchMode(mode==='login'?'signup':'login')}>{mode==='login'?'Criar conta':'Voltar ao login'}</button></div>}
    {holiday&&<HolidayGreeting mobile/>}

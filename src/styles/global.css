@@ -112,8 +112,9 @@ pre{border-radius:11px;padding:18px}
 .auth-panel .primary{display:block;width:100%;min-height:49px;margin-top:26px;border:1px solid #378de9;border-radius:8px;background:#2175dd;color:white;font-weight:650;font-size:15px;transition:background .15s}
 .auth-panel .primary:hover:not(:disabled){background:#3189f3;border-color:#5a9cf6}
 .auth-panel .primary:disabled{opacity:.55;cursor:wait}
-.auth-panel .auth-google{display:block;width:100%;min-height:49px;margin-top:12px;border:1px solid #31445f;border-radius:8px;background:#101f34;color:#f6faff;font-weight:600;font-size:15px}
-.auth-panel .auth-google:hover:not(:disabled){border-color:#58aaff}
+.auth-panel .auth-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:49px;margin-top:12px;border:1px solid #747775;border-radius:8px;background:#fff;color:#1f1f1f;font-weight:600;font-size:15px}
+.auth-panel .auth-google:hover:not(:disabled){background:#f2f2f2}
+.auth-panel .auth-google img{object-fit:contain}
 .auth-panel .auth-google:disabled{opacity:.55;cursor:wait}
 .auth-panel .link{color:#83baff;border:0;background:transparent;font-size:13px;font-weight:600;padding:4px 0;border-radius:3px}
 .auth-panel .link:hover{color:#c8e4ff;text-decoration:underline}
