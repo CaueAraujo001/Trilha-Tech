@@ -1,5 +1,5 @@
 export type GameState = { streak:number; best:number };
-export type GameEvent = { id:string; kind:'correct'|'reset'; question_id?:string };
+export type GameEvent = { id:string; kind:'correct'|'reset'; question_id?:string; answer?:string };
 export type GameCompletion = { question_id:string; xp:number; completed_at?:string; bonus_xp?:number };
 export type GameRemote = { rows:GameCompletion[]; streak:number; best:number; revision:number };
 export const emptyGame:GameState={streak:0,best:0};

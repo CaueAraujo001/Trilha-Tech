@@ -41,10 +41,10 @@ export function StudyPage({user,holiday}:{user:User;holiday:boolean}){
   }
  },[status,points,snapshot]);
  useEffect(()=>{if(!notice)return;const timer=window.setTimeout(()=>setNotice(null),8500);return()=>window.clearTimeout(timer)},[notice]);
- const onCorrect=(id:string)=>{
+ const onCorrect=(id:string,answer:string)=>{
   const previous=store.getSnapshot();
   if(!baseline.current)baseline.current={level:levelInfo(previous.points).level,badges:new Set(dashboardAchievements(previous).filter(b=>b.unlocked).map(b=>b.id))};
-  if(!store.award(id)&&previous.status==='synced')baseline.current=null;
+  if(!store.award(id,answer)&&previous.status==='synced')baseline.current=null;
  };
  const logOut=async()=>{setLeaving(true);setLogoutError('');try{const {error}=await supabase.auth.signOut();if(error)throw error}catch(err){setLogoutError(err instanceof Error?err.message:'Não foi possível sair.');setLeaving(false)}};
  const statusText=!cacheSaved&&status!=='synced'?'Armazenamento local indisponível — mantenha a página aberta até sincronizar.':{syncing:'Sincronizando progresso…',synced:'Progresso salvo na nuvem',offline:'Sem conexão — progresso salvo neste dispositivo',error:'Não foi possível sincronizar. Progresso salvo neste dispositivo.'}[status];

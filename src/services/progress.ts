@@ -5,6 +5,7 @@ export type SyncStatus = 'syncing' | 'synced' | 'offline' | 'error';
 export type Snapshot = { records: Records; points: number; status: SyncStatus; cacheSaved: boolean; message?: string; streak:number; best:number; history:GameCompletion[] };
 export interface StorageLike { getItem(key:string):string|null; setItem(key:string,value:string):void }
 export interface ProgressRepository {
+  verified?:boolean;
   list(userId:string):Promise<Completion[]>;
   add(userId:string, rows:Completion[]):Promise<void>;
   applyGame?(userId:string,events:GameEvent[]):Promise<GameRemote>;
@@ -44,9 +45,9 @@ export class ProgressStore {
   private pending:GameEvent[]=[];private acknowledged=new Set<string>();
   private history:Record<string,GameCompletion>={};
   constructor(private userId:string,private storage:StorageLike,private repo:ProgressRepository,private valid:Set<string>,private online=()=>true) {
-    this.cacheKey='trilha-progress-v2:'+userId;
+    this.cacheKey=(repo.verified?'trilha-progress-v3:':'trilha-progress-v2:')+userId;
     const existing=readJSON(storage,this.cacheKey);
-    this.records=existing===null?migrateLegacy(readJSON(storage,'trilha:'+userId),valid):readRecords(object(existing).records,valid);
+    this.records=existing===null&&!repo.verified?migrateLegacy(readJSON(storage,'trilha:'+userId),valid):readRecords(object(existing).records,valid);
     this.readOtherTab();this.persist();this.snap=this.snapshot();
   }
   private snapshot():Snapshot {
@@ -79,16 +80,16 @@ export class ProgressStore {
   }
   // Compatibility for pre-v6 local records and older callers. New UI uses award.
   complete(id:string,xp:number):boolean {
-    if(this.stopped||!this.valid.has(id)||!safeXP(xp))return false;
+    if(this.repo.verified||this.stopped||!this.valid.has(id)||!safeXP(xp))return false;
     this.readOtherTab();
     if(Object.hasOwn(this.snapshot().records,id)){this.emit();return false}
     this.records[id]=xp;this.persist();this.emit();void this.sync();return true;
   }
-  award(id:string):boolean {
-    if(this.stopped||!this.valid.has(id)||!this.repo.applyGame)return false;
+  award(id:string,answer?:string):boolean {
+    if(this.stopped||!this.valid.has(id)||!this.repo.applyGame||(this.repo.verified&&(typeof answer!=='string'||answer.length>4096)))return false;
     this.readOtherTab();
     if(Object.hasOwn(this.snapshot().records,id)){this.emit();return false}
-    this.pending.push({id:crypto.randomUUID(),kind:'correct',question_id:id});
+    this.pending.push({id:crypto.randomUUID(),kind:'correct',question_id:id,answer});
     this.persist();this.emit();void this.sync();return true;
   }
   resetStreak(){
@@ -116,11 +117,11 @@ export class ProgressStore {
     this.status='syncing';this.message=undefined;this.emit();
     try {
       const remote=await this.repo.list(this.userId);if(this.stopped)return;
-      this.readOtherTab();this.mergeRemote(remote);
+      this.readOtherTab();if(this.repo.verified)this.records={};this.mergeRemote(remote);
       const seen=new Set(remote.map(r=>r.question_id));
       const missing=Object.entries(this.records).filter(([id])=>!seen.has(id)).map(([question_id,xp])=>({question_id,xp}));
       this.persist();this.emit();
-      if(missing.length){
+      if(!this.repo.verified&&missing.length){
         await this.repo.add(this.userId,missing);if(this.stopped)return;
         const after=await this.repo.list(this.userId);if(this.stopped)return;
         this.readOtherTab();this.mergeRemote(after);
@@ -131,6 +132,7 @@ export class ProgressStore {
           const batch=this.pending.slice(0,100);
           const result=await this.repo.applyGame(this.userId,batch);if(this.stopped)return;
           this.readOtherTab();
+          if(this.repo.verified)this.records={};
           this.mergeRemote(result.rows);
           if(result.revision>=this.game.revision)this.game={revision:result.revision,streak:result.streak,best:result.best};
           for(const e of batch)this.acknowledged.add(e.id);

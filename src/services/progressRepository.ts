@@ -3,6 +3,7 @@ import type { Completion, ProgressRepository } from './progress';
 import type { GameRemote } from './gamification';
 const table='trilha_question_completions';
 export const progressRepository:ProgressRepository={
+  verified:true,
   async list(userId){
     const output:Completion[]=[];
     for(let from=0;;from+=500){
@@ -14,15 +15,10 @@ export const progressRepository:ProgressRepository={
     return output;
   },
   async applyGame(userId,events){
-    const {data,error}=await supabase.rpc('trilha_apply_game_events',{p_expected_user:userId,p_events:events});
+    const {data,error}=await supabase.functions.invoke('trilha-verify-answer',{body:{userId,events}});
     if(error)throw new Error(error.message);
     if(!data||!Array.isArray(data.rows)||!Number.isSafeInteger(data.revision))throw new Error('Resposta de progresso inválida');
     return data as GameRemote;
   },
-  async add(userId,rows){
-    if(!rows.length)return;
-    const {error}=await supabase.from(table).upsert(rows.map(row=>({user_id:userId,...row})),{onConflict:'user_id,question_id',ignoreDuplicates:true});
-    if(error)throw new Error(error.message);
-  }
+  async add(){throw new Error('Importação direta de XP desativada');}
 };
-

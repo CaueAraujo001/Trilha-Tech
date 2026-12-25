@@ -145,3 +145,25 @@ test('explorador exige cada tecnologia original e aceita registro sem XP legado'
  records.terraform00=0;
  assert.equal(badgeMap(records,0,0).explorer,true);
 });
+
+test('modo verificado não importa XP arbitrário nem apaga cache legado',async()=>{
+ const server=new Server(),storage=new Memory();
+ const old=JSON.stringify({records:{sql00:99999},pending:[]});
+ storage.setItem('trilha-progress-v2:u',old);
+ const repo=server.repo('u');repo.verified=true;
+ const apply=repo.applyGame!;
+ repo.applyGame=(user,events)=>{
+  assert(events.every(e=>e.kind==='reset'||typeof e.answer==='string'));
+  return apply(user,events);
+ };
+ const store=new ProgressStore('u',storage,repo,questionIds);
+ assert.equal(store.getSnapshot().points,0);
+ assert.equal(store.complete('sql00',99999),false);
+ assert.equal(store.award('sql00'),false);
+ assert.equal(store.award('sql00','SELECT nome,email FROM clientes'),true);
+ await sync(store);
+ assert.equal(store.getSnapshot().points,10);
+ assert.equal(storage.getItem('trilha-progress-v2:u'),old);
+ assert.equal(server.users.get('u')!.rows.size,1);
+ store.dispose();
+});
