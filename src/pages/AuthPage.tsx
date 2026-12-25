@@ -3,6 +3,8 @@ import { supabase } from '../services/supabase';
 import { Brand } from '../components/Brand';
 import { Lights, Snow, HolidayGreeting } from '../components/Holiday';
 type Mode='login'|'signup'|'forgot'|'reset';
+// O provedor devolve cancelamentos e falhas como parâmetros na URL de retorno.
+const oauthError=()=>new URLSearchParams(location.search).has('error')||new URLSearchParams(location.hash.slice(1)).has('error')?'Não foi possível concluir o acesso. Tente novamente.':'';
 const wording={
  login:['Bem-vindo de volta','Entre para continuar seus estudos.','Entrar'],
  signup:['Crie sua conta','Comece sua jornada de aprendizado.','Cadastrar'],
@@ -13,7 +15,7 @@ export function AuthPage({recovering,loading,holiday,onRecoveryDone}:{recovering
  const [selected,setSelected]=useState<Mode>('login');
  const mode:Mode=recovering?'reset':selected;
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[name,setName]=useState('');
- const [show,setShow]=useState(false),[busy,setBusy]=useState(false),[status,setStatus]=useState('');
+ const [show,setShow]=useState(false),[busy,setBusy]=useState(false),[status,setStatus]=useState(()=>oauthError());
  const switchMode=(next:Mode)=>{setSelected(next);setShow(false);setPassword('');setStatus('')};
  const submit=async(e:FormEvent)=>{e.preventDefault();if(busy||loading)return;setBusy(true);setStatus('Aguarde…');
  try{
@@ -31,6 +33,10 @@ export function AuthPage({recovering,loading,holiday,onRecoveryDone}:{recovering
  }catch(err){setStatus(err instanceof Error?err.message:'Falha na conexão. Tente novamente.')}
  finally{setBusy(false);setPassword('');setShow(false)}
  };
+ const google=async()=>{if(busy||loading)return;setBusy(true);setStatus('Abrindo o Google…');
+  try{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error}
+  catch(err){setStatus(err instanceof Error?err.message:'Falha na conexão. Tente novamente.');setBusy(false)}
+ };
  return <section id="auth-shell" className="auth-shell" aria-label="Acesso ao Trilha Tech">
   {holiday&&<Snow/>}
   <aside className="auth-art"><div className="blue-fire" aria-hidden="true">{[0,1,2,3].map(i=><span className="fire-ribbon" key={i}/>)}</div>
@@ -44,6 +50,7 @@ export function AuthPage({recovering,loading,holiday,onRecoveryDone}:{recovering
     {mode==='login'&&<div className="auth-forgot-row"><button className="link" type="button" onClick={()=>switchMode('forgot')}>Esqueci minha senha</button></div>}
     <button className="primary" disabled={loading||busy}>{busy?'Aguarde…':wording[mode][2]}</button>
    </form>
+   {(mode==='login'||mode==='signup')&&<button className="auth-google" type="button" disabled={loading||busy} onClick={google}>Continuar com Google</button>}
    <p id="auth-status" role="status">{loading?'Conectando…':status}</p>
    {mode!=='reset'&&<div className="auth-alternate">{mode==='login'?'Ainda não tem conta?':mode==='signup'?'Já tem uma conta?':''}<button className="link" type="button" onClick={()=>switchMode(mode==='login'?'signup':'login')}>{mode==='login'?'Criar conta':'Voltar ao login'}</button></div>}
    {holiday&&<HolidayGreeting mobile/>}
