@@ -42,3 +42,4 @@ export function StudyPage({user,holiday}:{user:User;holiday:boolean}){
    </div>
   </div>
  </main>
+}
